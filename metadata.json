@@ -1,0 +1,6 @@
+{
+  "name": "Lumio WorkSync",
+  "description": "Ứng dụng quản lý lịch xếp ca và công việc theo thời gian thực cho đội ngũ Lumio, tối ưu cho điện thoại và máy tính bảng với chế độ tối và thông báo đẩy.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

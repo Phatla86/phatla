@@ -1,0 +1,211 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator registry keyed by Firebase UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Isolated PII and user session preferences stored under users/{uid}/private/profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "staffId": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "workspaceId", "updatedAt"]
+    },
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Branch workspace container for Lumio scheduling and task management.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "branch": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "joinCode": { "type": "string", "minLength": 4, "maxLength": 20, "pattern": "^[A-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "seeded": { "type": "boolean" },
+        "sheetUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "lastSyncSummary": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "lastSyncedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "branch", "joinCode", "ownerUid", "seeded", "sheetUrl", "lastSyncSummary", "lastSyncedAt", "createdAt", "updatedAt"]
+    },
+    "WorkspaceMember": {
+      "title": "WorkspaceMember",
+      "description": "Authoritative workspace membership and RBAC role document keyed by uid.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "staffId": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "staffName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "role": { "type": "string", "enum": ["manager", "employee"] },
+        "branch": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "joinCode": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "notificationsEnabled": { "type": "boolean" },
+        "lastReadNotifAt": { "type": "string", "format": "date-time" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "workspaceId", "staffId", "staffName", "role", "branch", "notificationsEnabled", "lastReadNotifAt", "joinedAt", "updatedAt"]
+    },
+    "StaffProfile": {
+      "title": "StaffProfile",
+      "description": "Roster member inside a Lumio branch without PII.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "roleTitle": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "branch": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "defaultShiftCode": { "type": "string", "enum": ["MORNING", "AFTERNOON", "FIXED_10_20", "OFF"] },
+        "linkedUid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "name", "roleTitle", "branch", "defaultShiftCode", "linkedUid", "order", "createdAt", "updatedAt"]
+    },
+    "ShiftEntry": {
+      "title": "ShiftEntry",
+      "description": "Scheduled daily shift assignment for a staff member.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 96, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekStart": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "dayLabel": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "staffId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "staffName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "branch": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "shiftCode": { "type": "string", "enum": ["MORNING", "AFTERNOON", "FIXED_10_20", "OFF"] },
+        "startTime": { "type": "string", "minLength": 0, "maxLength": 5 },
+        "endTime": { "type": "string", "minLength": 0, "maxLength": 5 },
+        "breakStart": { "type": "string", "minLength": 0, "maxLength": 5 },
+        "breakEnd": { "type": "string", "minLength": 0, "maxLength": 5 },
+        "note": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "weekStart", "date", "dayLabel", "staffId", "staffName", "branch", "shiftCode", "startTime", "endTime", "breakStart", "breakEnd", "note", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "WorkTask": {
+      "title": "WorkTask",
+      "description": "Shift-linked task and checklist item managed by managers and updated by staff.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 96, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "shiftCode": { "type": "string", "enum": ["MORNING", "AFTERNOON", "FIXED_10_20", "ALL"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "assigneeStaffId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "priority": { "type": "string", "enum": ["high", "medium", "low"] },
+        "dueTime": { "type": "string", "minLength": 0, "maxLength": 5 },
+        "status": { "type": "string", "enum": ["todo", "in_progress", "done"] },
+        "checklist": { "type": "array" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "completedByUid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "date", "shiftCode", "title", "description", "assigneeStaffId", "priority", "dueTime", "status", "checklist", "createdByUid", "completedByUid", "createdAt", "updatedAt"]
+    },
+    "SwapRequest": {
+      "title": "SwapRequest",
+      "description": "Shift swap proposal between two staff members with manager approval lifecycle.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 96, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterStaffId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterStaffName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "targetStaffId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetStaffName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "fromShiftCode": { "type": "string", "enum": ["MORNING", "AFTERNOON", "FIXED_10_20", "OFF"] },
+        "toShiftCode": { "type": "string", "enum": ["MORNING", "AFTERNOON", "FIXED_10_20", "OFF"] },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "cancelled"] },
+        "reviewedByUid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "requesterUid", "requesterStaffId", "requesterStaffName", "targetStaffId", "targetStaffName", "date", "fromShiftCode", "toShiftCode", "reason", "status", "reviewedByUid", "createdAt", "updatedAt"]
+    },
+    "PushNotificationEvent": {
+      "title": "PushNotificationEvent",
+      "description": "Real-time notification event broadcast to workspace members.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 96, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetStaffId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["shift_updated", "task_assigned", "swap_requested", "swap_resolved", "sunday_schedule", "task_completed"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 260 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "targetStaffId", "type", "title", "body", "actorUid", "actorName", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin authorization records."
+    },
+    "/users/{uid}/private/profile": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Private user PII and profile preferences."
+    },
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "Lumio branch workspace root."
+    },
+    "/workspaces/{workspaceId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/WorkspaceMember" },
+      "description": "Authorized members and roles in the workspace."
+    },
+    "/workspaces/{workspaceId}/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffProfile" },
+      "description": "Branch staff roster profiles."
+    },
+    "/workspaces/{workspaceId}/shifts/{shiftId}": {
+      "schema": { "$ref": "#/entities/ShiftEntry" },
+      "description": "Scheduled daily shifts."
+    },
+    "/workspaces/{workspaceId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/WorkTask" },
+      "description": "Shift tasks and checklists."
+    },
+    "/workspaces/{workspaceId}/swapRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/SwapRequest" },
+      "description": "Employee shift swap proposals."
+    },
+    "/workspaces/{workspaceId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/PushNotificationEvent" },
+      "description": "Real-time notification stream."
+    }
+  }
+}
